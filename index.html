@@ -1,0 +1,379 @@
+<div style="width:100%; text-align:center; padding:20px 0;">
+
+  <style>
+    .ia-panel{
+      max-width:1000px;margin:0 auto;padding:24px 20px;
+      background:radial-gradient(circle at top left,#eff6ff,#dbeafe,#bfdbfe);
+      border-radius:22px;border:3px solid #0f172a;box-shadow:8px 10px 0 #020617;
+      font-family:"Trebuchet MS",sans-serif;color:#0f172a;
+    }
+    .ia-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;}
+    .ia-header-left{flex:1 1 300px;text-align:left;}
+    .ia-title{font-size:32px;font-weight:900;margin:0;}
+    .ia-subtitle{font-size:18px;font-weight:600;margin:4px 0 8px;}
+    .ia-desc{font-size:16px;max-width:550px;margin:0 0 12px;}
+
+    .ia-level-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+    .level-bar-outer{
+      flex:0 0 200px;height:10px;border-radius:999px;border:2px solid #0f172a;
+      background:#e5e7eb;overflow:hidden;
+    }
+    .level-bar-inner{
+      height:100%;width:0%;
+      background:linear-gradient(to right,#22c55e,#3b82f6);
+      transition:width .3s;
+    }
+    #level-percent{font-weight:700;}
+
+    #restart-btn{
+      background:#0ea5e9;color:#fff;font-size:16px;font-weight:700;
+      padding:8px 16px;border-radius:999px;border:2px solid #0f172a;cursor:pointer;
+    }
+    #restart-btn:hover{background:#0284c7;}
+
+    .ia-header-right{flex:0 0 180px;text-align:center;}
+    .vb-robot{
+      width:180px;max-width:180px;
+      animation:vbFloat 3s ease-in-out infinite;
+      filter:drop-shadow(0 0 14px #7dd3fc);
+      margin:0 auto;
+    }
+    .vb-eyelid{transform-origin:40px 23px;animation:vbBlink 5s ease-in-out infinite;}
+    #vb-arm{transform-origin:63px 44px;animation:waveVB 1.5s ease-in-out infinite;}
+
+    @keyframes vbFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+    @keyframes vbBlink{0%,92%,100%{transform:scaleY(0);}95%{transform:scaleY(1);}}
+    @keyframes waveVB{
+      0%{transform:rotate(0deg);}
+      25%{transform:rotate(-18deg);}
+      50%{transform:rotate(0deg);}
+      75%{transform:rotate(-18deg);}
+      100%{transform:rotate(0deg);}
+    }
+
+    .robot-dance{animation:dance .5s infinite alternate !important;}
+    @keyframes dance{
+      0%{transform:rotate(-8deg) translateY(-4px) scale(1.05);}
+      100%{transform:rotate(8deg) translateY(4px) scale(1.05);}
+    }
+    .robot-win{animation:winDance .4s infinite alternate !important;}
+    @keyframes winDance{
+      0%{transform:rotate(-14deg) scale(1.1);}
+      100%{transform:rotate(14deg) scale(1.1);}
+    }
+
+    #cards-area{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+      gap:12px;padding:10px 0;
+    }
+    .card{
+      background:#fff;border:2px solid #0369a1;border-radius:10px;
+      padding:8px;font-size:14px;font-weight:bold;cursor:grab;
+      text-align:center;box-shadow:2px 2px 0 #0f172a40;
+    }
+    .card.dragging{opacity:.5;}
+
+    .columns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+    .box{
+      flex:1 1 200px;min-height:150px;background:#e5e7eb;
+      border-radius:14px;border:2px solid #0f172a;padding:10px;
+      text-align:center;font-weight:800;
+    }
+    .box.correct{background:#bbf7d0;border-color:#15803d;}
+    .box.wrong{background:#fecaca;border-color:#b91c1c;}
+
+    #result-message{font-size:18px;font-weight:800;margin-top:12px;min-height:24px;}
+    #stars-display{font-size:22px;margin-top:8px;}
+
+    .tf-btn{
+      background:#0ea5e9;color:#fff;font-size:16px;
+      padding:8px 16px;margin:6px;border-radius:12px;
+      border:2px solid #0f172a;cursor:pointer;
+    }
+    .tf-btn:hover{background:#0284c7;}
+
+    @media(max-width:720px){
+      .ia-header{flex-direction:column-reverse;align-items:center;text-align:center;}
+      .ia-header-left{text-align:center;}
+    }
+  </style>
+
+  <div class="ia-panel">
+
+    <div class="ia-header">
+      <div class="ia-header-left">
+        <div class="ia-title">Desafio da Inteligência Artificial</div>
+        <div class="ia-subtitle">Professora Vanda Várzea</div>
+        <div class="ia-desc">
+          Ajuda o VanBerto a completar 2 níveis sobre Inteligência Artificial!
+        </div>
+
+        <div class="ia-level-row">
+          <span id="level-label">Nível 1 de 2</span>
+          <div class="level-bar-outer">
+            <div class="level-bar-inner" id="level-bar-inner"></div>
+          </div>
+          <span id="level-percent">0%</span>
+        </div>
+
+        <button id="restart-btn">🔄 Reiniciar</button>
+      </div>
+
+      <div class="ia-header-right">
+        <div class="vb-robot" id="robot">
+          <svg viewBox="0 0 80 80">
+            <defs>
+              <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e5f2ff"/>
+                <stop offset="100%" stop-color="#bfdbfe"/>
+              </linearGradient>
+              <linearGradient id="visorGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#22d3ee"/>
+                <stop offset="100%" stop-color="#38bdf8"/>
+              </linearGradient>
+            </defs>
+
+            <circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.35)"/>
+            <rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bodyGrad)"/>
+            <circle cx="40" cy="46" r="7" fill="#9ca3af"/>
+
+            <rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bodyGrad)"/>
+            <rect x="26" y="15" width="28" height="16" rx="8" fill="url(#visorGrad)"/>
+
+            <rect class="vb-eyelid" x="26" y="15" width="28" height="16" rx="8"
+                  fill="#e5f2ff" opacity="0.9"/>
+
+            <circle cx="33" cy="23" r="2.5" fill="#0f172a"/>
+            <circle cx="47" cy="23" r="2.5" fill="#0f172a"/>
+
+            <line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/>
+            <circle cx="40" cy="3" r="2.5" fill="#38bdf8"/>
+
+            <rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/>
+            <rect id="vb-arm" x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/>
+
+            <rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/>
+            <rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- NÍVEL 1 -->
+    <div id="level1-container">
+      <div id="cards-area">
+        <!-- IA -->
+        <div class="card" draggable="true" data-answer="ia">ChatGPT</div>
+        <div class="card" draggable="true" data-answer="ia">Carro autónomo</div>
+        <div class="card" draggable="true" data-answer="ia">Reconhecimento facial</div>
+        <div class="card" draggable="true" data-answer="ia">Siri / Alexa</div>
+        <div class="card" draggable="true" data-answer="ia">Sistema de recomendação</div>
+        <div class="card" draggable="true" data-answer="ia">Robôs inteligentes</div>
+        <!-- Não IA -->
+        <div class="card" draggable="true" data-answer="nao">Uma torradeira</div>
+        <div class="card" draggable="true" data-answer="nao">Lupa</div>
+        <div class="card" draggable="true" data-answer="nao">Caderno</div>
+        <div class="card" draggable="true" data-answer="nao">Ventoinha</div>
+        <div class="card" draggable="true" data-answer="nao">Tesoura</div>
+        <div class="card" draggable="true" data-answer="nao">Lanterna</div>
+      </div>
+
+      <div class="columns">
+        <div class="box" id="box-ia">É Inteligência Artificial</div>
+        <div class="box" id="box-nao">Não é Inteligência Artificial</div>
+      </div>
+    </div>
+
+    <!-- NÍVEL 2 -->
+    <div id="level2-container" style="display:none;">
+      <p id="level2-question"></p>
+      <div style="display:flex;justify-content:center;gap:12px;">
+        <button class="tf-btn" onclick="answerTF(true)">Verdadeiro</button>
+        <button class="tf-btn" onclick="answerTF(false)">Falso</button>
+      </div>
+    </div>
+
+    <div id="result-message"></div>
+    <div id="stars-display"></div>
+
+  </div>
+
+  <script>
+    let currentLevel=1,mistakes=0,placed=0;
+    const totalCards=12;
+
+    const cardsArea=document.getElementById("cards-area");
+    const boxes=document.querySelectorAll(".box");
+    const result=document.getElementById("result-message");
+    const starsDisplay=document.getElementById("stars-display");
+    const robot=document.getElementById("robot");
+    const level1Container=document.getElementById("level1-container");
+    const level2Container=document.getElementById("level2-container");
+    const levelLabel=document.getElementById("level-label");
+    const levelBarInner=document.getElementById("level-bar-inner");
+    const levelPercent=document.getElementById("level-percent");
+
+    let audioCtx=null;
+    function getAudioCtx(){
+      if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      return audioCtx;
+    }
+    function beep(freqs,dur=0.3){
+      const ctx=getAudioCtx(),now=ctx.currentTime;
+      freqs.forEach((f,i)=>{
+        const osc=ctx.createOscillator(),g=ctx.createGain();
+        osc.type="square";
+        osc.frequency.setValueAtTime(f,now+i*(dur/freqs.length));
+        g.gain.setValueAtTime(0.2,now+i*(dur/freqs.length));
+        g.gain.exponentialRampToValueAtTime(0.0001,now+(i+1)*(dur/freqs.length));
+        osc.connect(g);g.connect(ctx.destination);
+        osc.start(now+i*(dur/freqs.length));
+        osc.stop(now+(i+1)*(dur/freqs.length));
+      });
+    }
+    function soundCorrect(){beep([880,1320],0.25);}
+    function soundWrong(){beep([220,160],0.25);}
+    function soundWin(){beep([660,880,1320],0.5);}
+
+    function robotHit(){
+      if(robot.classList.contains("robot-win"))return;
+      robot.classList.add("robot-dance");
+      setTimeout(()=>robot.classList.remove("robot-dance"),600);
+    }
+    function updateBar(p){
+      const perc=Math.round(p*100);
+      levelBarInner.style.width=perc+"%";
+      levelPercent.textContent=perc+"%";
+    }
+    function renderStars(){
+      let s=0;
+      if(mistakes===0)s=3;
+      else if(mistakes<=2)s=2;
+      else if(mistakes<=4)s=1;
+      starsDisplay.textContent="Classificação final: "+
+        (s>=1?"⭐":"☆")+(s>=2?"⭐":"☆")+(s>=3?"⭐":"☆");
+    }
+
+    function shuffleCards(){
+      const cards=Array.from(cardsArea.children);
+      for(let i=cards.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [cards[i],cards[j]]=[cards[j],cards[i]];
+      }
+      cards.forEach(c=>cardsArea.appendChild(c));
+    }
+
+    function initLevel1(){
+      currentLevel=1;
+      levelLabel.textContent="Nível 1 de 2";
+      updateBar(0);
+      mistakes=0;placed=0;
+      result.textContent="";
+      starsDisplay.textContent="";
+      shuffleCards();
+      document.querySelectorAll(".card").forEach(card=>{
+        card.dataset.placed="";
+        card.ondragstart=()=>card.classList.add("dragging");
+        card.ondragend=()=>card.classList.remove("dragging");
+      });
+      boxes.forEach(box=>{
+        box.ondragover=e=>{
+          e.preventDefault();
+          const dragging=document.querySelector(".dragging");
+          if(dragging && dragging.parentElement!==box)box.appendChild(dragging);
+        };
+        box.ondrop=function(){
+          const card=this.querySelector(".dragging");
+          if(!card || currentLevel!==1)return;
+          const correct=card.dataset.answer===this.id.replace("box-","");
+          this.classList.remove("correct","wrong");
+          this.classList.add(correct?"correct":"wrong");
+          if(correct){
+            if(!card.dataset.placed){
+              card.dataset.placed="true";
+              placed++;
+              updateBar(placed/totalCards);
+            }
+            soundCorrect();robotHit();
+            result.textContent="✅ Muito bem!";
+          }else{
+            mistakes++;soundWrong();
+            result.textContent="❌ Tenta outra vez!";
+          }
+          setTimeout(()=>this.classList.remove("correct","wrong"),700);
+          if(placed===totalCards)finishLevel1();
+        };
+      });
+    }
+
+    function finishLevel1(){
+      result.textContent="🎉 Nível 1 concluído!";
+      updateBar(1);
+      setTimeout(startLevel2,1000);
+    }
+
+    const level2Questions=[
+      { q:"A Siri e a Alexa usam Inteligência Artificial.", a:true },
+      { q:"Uma tesoura é um exemplo de Inteligência Artificial.", a:false },
+      { q:"A IA consegue aprender a partir de muitos dados.", a:true },
+      { q:"Todos os robôs são inteligentes.", a:false },
+      { q:"Os carros autónomos utilizam Inteligência Artificial.", a:true }
+    ];
+    let q2=0;
+
+    function startLevel2(){
+      currentLevel=2;
+      levelLabel.textContent="Nível 2 de 2";
+      updateBar(0);
+      level1Container.style.display="none";
+      level2Container.style.display="block";
+      q2=0;
+      loadQ2();
+      result.textContent="📘 Agora responde Verdadeiro ou Falso.";
+    }
+    function loadQ2(){
+      document.getElementById("level2-question").textContent=level2Questions[q2].q;
+    }
+    function answerTF(ans){
+      if(currentLevel!==2)return;
+      const correct=(ans===level2Questions[q2].a);
+      if(correct){
+        soundCorrect();robotHit();
+        result.textContent="✅ Correto!";
+      }else{
+        mistakes++;soundWrong();
+        result.textContent="❌ Não é bem assim...";
+      }
+      q2++;
+      updateBar(q2/level2Questions.length);
+      if(q2>=level2Questions.length)finishGame();
+      else loadQ2();
+    }
+
+    function finishGame(){
+      soundWin();
+      robot.classList.add("robot-win");
+      result.textContent="🎉 Completaste os 2 níveis!";
+      renderStars();
+    }
+
+    document.getElementById("restart-btn").onclick=function(){
+      currentLevel=1;mistakes=0;placed=0;
+      level1Container.style.display="block";
+      level2Container.style.display="none";
+      robot.classList.remove("robot-dance");
+      robot.classList.remove("robot-win");
+      const cards=document.querySelectorAll(".card");
+      cards.forEach(c=>{
+        c.dataset.placed="";
+        cardsArea.appendChild(c);
+      });
+      boxes.forEach(b=>b.classList.remove("correct","wrong"));
+      initLevel1();
+    };
+
+    initLevel1();
+  </script>
+
+</div>
